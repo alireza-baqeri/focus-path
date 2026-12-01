@@ -4,6 +4,9 @@ import prisma from "@/lib/prisma";
 import GitHubContributionBoard from "./github-contribution-board";
 import { formatLocalDate, formatUTCDate } from "@/lib/date-utils";
 
+
+// refactor + removing some useless functionalities 
+
 export default async function ActivityGraph() {
   const session = await getServerSession(authOptions);
 
@@ -81,7 +84,7 @@ export default async function ActivityGraph() {
     record.activityLogs.forEach((log) => {
       const catName = log.category.name.toLowerCase().trim();
       const hours = log.durationMinutes / 60;
-
+// here needs to be correct
       // Coding / Programming detection
       const isCoding =
         catName.includes("cod") ||

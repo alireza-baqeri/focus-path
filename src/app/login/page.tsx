@@ -31,7 +31,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setIsLoading(true);
-
+    
     if (isLogin) {
       const res = await signIn("credentials", {
         redirect: false,

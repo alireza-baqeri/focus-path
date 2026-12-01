@@ -51,6 +51,7 @@ export async function calculateUserStreak(userId: string): Promise<number> {
         if (dateStr) activeDateStrings.add(dateStr);
       }
     });
+  
 
     if (activeDateStrings.size === 0) return 0;
 

@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import prisma from "@/lib/prisma";
-
+// The graph that belongs to our goals
 function computeTimelineProgress(startDate: Date, endDate: Date): number {
   const startMs = startDate.getTime();
   const endMs = endDate.getTime();

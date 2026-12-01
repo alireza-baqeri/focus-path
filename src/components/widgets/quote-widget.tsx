@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Quote, RefreshCw } from "lucide-react";
@@ -22,8 +21,8 @@ export default function QuoteWidget({ category }: QuoteWidgetProps) {
       }
     } catch {
       setQuote({
-        quoteText: "It always seems impossible until it's done.",
-        quoteAuthor: "Nelson Mandela",
+        quoteText: "Become who you are.",
+        quoteAuthor: "Friedrich Nietzsche",
       });
     } finally {
       setLoading(false);
@@ -31,6 +30,7 @@ export default function QuoteWidget({ category }: QuoteWidgetProps) {
   };
 
   useEffect(() => {
+    
     let cancelled = false;
     fetch(`/api/quote?genre=${encodeURIComponent(category || "motivational")}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Quote fetch failed"))))

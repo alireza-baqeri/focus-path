@@ -1,3 +1,4 @@
+
 /**
  * Module: Home Page (Dashboard)
  * Path: src/app/page.tsx
@@ -17,11 +18,11 @@ import { authOptions } from "./api/auth/[...nextauth]/route";
 import prisma from "@/lib/prisma";
 
 // Widgets
+import ActivityGraph from "@/components/widgets/activity-graph";
+import CryptoWidget from "@/components/widgets/crypto-widget";
 import QuoteWidget from "@/components/widgets/quote-widget";
 import WeatherWidget from "@/components/widgets/weather-widget";
-import CryptoWidget from "@/components/widgets/crypto-widget";
 import NewsWidget from "@/components/widgets/news-widget";
-import ActivityGraph from "@/components/widgets/activity-graph";
 import NavigationCards from "@/components/widgets/navigation-cards";
 import GoalProgressCards from "@/components/widgets/goal-progress-cards";
 import MotionWrapper from "@/components/ui/motion-wrapper";
@@ -64,7 +65,7 @@ export default async function Home() {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-end gap-3">
-            <DayProgressWidget />
+            <DayProgressWidget  />
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-900 px-4 py-2 rounded-full border border-gray-200 dark:border-gray-800 shadow-sm shadow-black/5 flex items-center">
               <span className="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse" />
               {new Date().toLocaleDateString("en-US", {
@@ -96,7 +97,10 @@ export default async function Home() {
 
       {/* Daily Progress & GitHub Graph */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <MotionWrapper delay={0.6} className="col-span-1 lg:col-span-2 space-y-6">
+        <MotionWrapper
+          delay={0.6}
+          className="col-span-1 lg:col-span-2 space-y-6"
+        >
           <ActivityGraph />
         </MotionWrapper>
         <MotionWrapper delay={0.7} className="col-span-1 space-y-6">

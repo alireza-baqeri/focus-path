@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, BookOpen, BarChart2, ArrowRight } from "lucide-react";
 import Link from "next/link";
-
+// colors could be better
 export default function NavigationCards() {
   const cards = [
     {

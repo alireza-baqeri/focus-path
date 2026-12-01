@@ -63,3 +63,4 @@ export function parseLocalDate(dateStr: string): Date {
 export function getTodayLocalDateStr(): string {
   return formatLocalDate(new Date());
 }
+// شاید بشه با یک api زمان رو single source of truth کنیم اما بهتره بست پرکتیس رو چک کنیم

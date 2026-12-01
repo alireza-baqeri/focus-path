@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Newspaper } from "lucide-react";
-
+// needs to be reprogram
 const API_KEY = process.env.NEWS_API_KEY;
 
 interface Article {

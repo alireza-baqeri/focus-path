@@ -3,6 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 
+// This component shows how much of the day has elapsed.
+
 const emptySubscribe = () => () => {};
 
 function getDayProgressPercent(): number {

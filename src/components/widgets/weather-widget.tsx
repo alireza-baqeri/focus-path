@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Cloud, Sun, CloudRain, Snowflake } from "lucide-react";
-
+// location for weather is no longer needed 
 async function getCoordinates(city: string) {
   try {
     const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`, { next: { revalidate: 3600 } });

@@ -9,10 +9,13 @@ import ActivityGraph from "@/components/widgets/activity-graph";
 import { calculateUserStreak } from "@/lib/streak-utils";
 import AnalyticsCharts from "@/components/analytics/weekly-chart";
 import { formatLocalDate, formatUTCDate } from "@/lib/date-utils";
+import type { Metadata } from "next";
 
-export const metadata = {
+
+export const metadata: Metadata = {
   title: "Deep Analytics",
-  description: "Comprehensive analytics and performance metrics for your habits and courses.",
+  description:
+    "Comprehensive analytics and performance metrics for your habits and courses.",
 };
 
 export default async function AnalyticsPage() {
@@ -61,7 +64,7 @@ export default async function AnalyticsPage() {
   let watchedVideoMinutes = 0;
   const activeDaysSet = new Set<string>();
   const videoStudyMinutesByDate = new Map<string, number>();
-
+// refactor here please *******
   dayRecords.forEach((dr) => {
     let hasActivity = false;
     dr.activityLogs.forEach((log) => {

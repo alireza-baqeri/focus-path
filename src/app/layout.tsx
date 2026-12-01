@@ -57,11 +57,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="overflow-x-hidden">
+    <html lang="en" suppressHydrationWarning className="overflow-x-clip">
       <head>
         <meta name="darkreader-lock" />
       </head>
-      <body suppressHydrationWarning className={`font-sans antialiased bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100 flex flex-col min-h-screen overflow-x-hidden w-full max-w-[100vw]`}>
+      <body suppressHydrationWarning className="font-sans antialiased bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100 flex flex-col min-h-screen w-full">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <AuthProvider>
             <Header />
@@ -69,6 +69,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            {/* here??? */}
             <KeyboardShortcutsModal />
             <Toaster
               position="bottom-right"

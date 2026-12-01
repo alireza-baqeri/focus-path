@@ -24,13 +24,15 @@ interface DayData {
   allHours?: number;
 }
 
+
+
 interface GitHubContributionBoardProps {
   initialData?: DayData[];
 }
 
 export default function GitHubContributionBoard({ initialData }: GitHubContributionBoardProps) {
-  const [displayMode, setDisplayMode] = useState<"single" | "stacked">("single");
-  const [activeMetric, setActiveMetric] = useState<MetricType>("allHours");
+  const [displayMode, setDisplayMode] = useState<"single" | "stacked">("single");// state that tells whether it is Single view or multi view heat map
+  const [activeMetric, setActiveMetric] = useState<MetricType>("allHours");// What heat map does represent
   const [timeRange, setTimeRange] = useState<number>(180); // 30, 90, 180, 270, 364
   const [hoveredDay, setHoveredDay] = useState<{
     date: string;
@@ -40,7 +42,7 @@ export default function GitHubContributionBoard({ initialData }: GitHubContribut
     allHours: number;
     x: number;
     y: number;
-  } | null>(null);
+  } | null>(null); // Five data will be shown
 
   // Generate days based on timeRange in safe local calendar dates
   const days = useMemo(() => {

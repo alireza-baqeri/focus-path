@@ -51,8 +51,8 @@ export default function Header() {
   const appLinks = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Time Table", href: "/timetable", icon: Calendar },
-    { name: "Courses", href: "/courses", icon: BookOpen },
     { name: "Analytics", href: "/analytics", icon: BarChart2 },
+    { name: "Courses", href: "/courses", icon: BookOpen },
   ];
 
   const marketingLinks = [

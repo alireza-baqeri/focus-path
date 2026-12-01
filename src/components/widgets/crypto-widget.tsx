@@ -1,6 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, Bitcoin, Activity } from "lucide-react";
 
+
+// break it to many components
+
 async function getCryptoPrices() {
   try {
     const [cgRes, wallexRes] = await Promise.all([
