@@ -69,7 +69,7 @@ export default function AboutPage() {
               </div>
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">Privacy first, always</h3>
               <p className="text-gray-500 dark:text-gray-400 leading-relaxed">
-                Your productivity data belongs to you. Focus Path uses local SQLite storage by default — no tracking, no third-party analytics, no selling your habits.
+                Your productivity data belongs to you. Focus Path uses private PostgreSQL storage — no tracking, no third-party analytics, no selling your habits.
               </p>
             </div>
           </div>

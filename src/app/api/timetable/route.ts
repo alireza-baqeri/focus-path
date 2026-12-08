@@ -30,6 +30,7 @@ export async function GET(req: Request) {
 
     const userId = session.user.id;
     const { searchParams } = new URL(req.url);
+    // im not sure how exactly we use start and end date in params and where it is used
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
 
@@ -40,6 +41,7 @@ export async function GET(req: Request) {
 
     if (categories.length === 0) {
       // Seed initial default categories
+      // !a bug is sleeping here! what if we delete all the categories? it will be added again
       const defaults = [
         { name: "Programming", emoji: "💻", colorCode: "#3b82f6" },
         { name: "University", emoji: "🎓", colorCode: "#8b5cf6" },
@@ -48,13 +50,13 @@ export async function GET(req: Request) {
         { name: "Rest", emoji: "😴", colorCode: "#6b7280" },
       ];
 
-      for (const cat of defaults) {
-        await prisma.activityCategory.create({
-          data: { ...cat, userId },
-        });
-      }
+      await prisma.activityCategory.createMany({
+        data: defaults.map((cat) => ({ ...cat, userId })),
+      });
 
-      categories = await prisma.activityCategory.findMany({ where: { userId } });
+      categories = await prisma.activityCategory.findMany({
+        where: { userId },
+      });
     }
 
     // Fetch goals
@@ -69,7 +71,10 @@ export async function GET(req: Request) {
       const parsedStart = parseUTCDate(startDate);
       const parsedEnd = parseUTCDate(endDate);
       if (!parsedStart || !parsedEnd) {
-        return NextResponse.json({ message: "Invalid startDate or endDate" }, { status: 400 });
+        return NextResponse.json(
+          { message: "Invalid startDate or endDate" },
+          { status: 400 },
+        );
       }
       whereClause.date = {
         gte: parsedStart,
@@ -99,7 +104,10 @@ export async function GET(req: Request) {
     });
   } catch (error) {
     console.error("Timetable GET error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { message: "Internal server error" },
+      { status: 500 },
+    );
   }
 }
 
@@ -114,34 +122,51 @@ export async function POST(req: Request) {
     const userId = session.user.id;
     const body = await req.json();
     const dateRaw = typeof body?.date === "string" ? body.date : "";
-    const wakeTime = typeof body?.wakeTime === "string" ? body.wakeTime.trim() : null;
-    const sleepTime = typeof body?.sleepTime === "string" ? body.sleepTime.trim() : null;
-    const journalEntries: JournalEntryInput[] | undefined = Array.isArray(body?.journalEntries)
+    const wakeTime =
+      typeof body?.wakeTime === "string" ? body.wakeTime.trim() : null;
+    const sleepTime =
+      typeof body?.sleepTime === "string" ? body.sleepTime.trim() : null;
+    const journalEntries: JournalEntryInput[] | undefined = Array.isArray(
+      body?.journalEntries,
+    )
       ? body.journalEntries
       : undefined;
-    const activityLogs: ActivityLogInput[] | undefined = Array.isArray(body?.activityLogs)
+    const activityLogs: ActivityLogInput[] | undefined = Array.isArray(
+      body?.activityLogs,
+    )
       ? body.activityLogs
       : undefined;
-    const goalProgresses: GoalProgressInput[] | undefined = Array.isArray(body?.goalProgresses)
+    const goalProgresses: GoalProgressInput[] | undefined = Array.isArray(
+      body?.goalProgresses,
+    )
       ? body.goalProgresses
       : undefined;
 
     if (!dateRaw) {
-      return NextResponse.json({ message: "Date is required" }, { status: 400 });
+      return NextResponse.json(
+        { message: "Date is required" },
+        { status: 400 },
+      );
     }
 
     const recordDate = parseUTCDate(dateRaw);
     if (!recordDate) {
-      return NextResponse.json({ message: "Invalid date format" }, { status: 400 });
+      return NextResponse.json(
+        { message: "Invalid date format" },
+        { status: 400 },
+      );
     }
 
     const validJournals = (journalEntries || [])
-      .map((entry) => (typeof entry?.content === "string" ? entry.content.trim() : ""))
+      .map((entry) =>
+        typeof entry?.content === "string" ? entry.content.trim() : "",
+      )
       .filter((content) => content.length > 0);
-
+// filter removes empty strings
     const validActivities = (activityLogs || [])
       .map((log) => ({
-        categoryId: typeof log?.categoryId === "string" ? log.categoryId.trim() : "",
+        categoryId:
+          typeof log?.categoryId === "string" ? log.categoryId.trim() : "",
         durationMinutes:
           typeof log?.durationMinutes === "number"
             ? Math.round(log.durationMinutes)
@@ -152,36 +177,47 @@ export async function POST(req: Request) {
           log.categoryId.length > 0 &&
           Number.isFinite(log.durationMinutes) &&
           log.durationMinutes > 0 &&
-          log.durationMinutes <= 1440
+          log.durationMinutes <= 1440,
       );
 
     const validGoalProgresses = (goalProgresses || [])
       .map((gp) => ({
         goalId: typeof gp?.goalId === "string" ? gp.goalId.trim() : "",
-        description: typeof gp?.description === "string" ? gp.description.trim() : "",
+        description:
+          typeof gp?.description === "string" ? gp.description.trim() : "",
       }))
       .filter((gp) => gp.goalId.length > 0 && gp.description.length > 0);
 
     // Verify ownership of referenced categories and goals before mutating data
     if (validActivities.length > 0) {
-      const requestedCategoryIds = Array.from(new Set(validActivities.map((a) => a.categoryId)));
+      const requestedCategoryIds = Array.from(
+        new Set(validActivities.map((a) => a.categoryId)),
+      );
       const ownedCategories = await prisma.activityCategory.findMany({
         where: { id: { in: requestedCategoryIds }, userId },
         select: { id: true },
       });
       if (ownedCategories.length !== requestedCategoryIds.length) {
-        return NextResponse.json({ message: "Forbidden category reference" }, { status: 403 });
+        return NextResponse.json(
+          { message: "Forbidden category reference" },
+          { status: 403 },
+        );
       }
     }
 
     if (validGoalProgresses.length > 0) {
-      const requestedGoalIds = Array.from(new Set(validGoalProgresses.map((g) => g.goalId)));
+      const requestedGoalIds = Array.from(
+        new Set(validGoalProgresses.map((g) => g.goalId)),
+      );
       const ownedGoals = await prisma.goal.findMany({
         where: { id: { in: requestedGoalIds }, userId },
         select: { id: true },
       });
       if (ownedGoals.length !== requestedGoalIds.length) {
-        return NextResponse.json({ message: "Forbidden goal reference" }, { status: 403 });
+        return NextResponse.json(
+          { message: "Forbidden goal reference" },
+          { status: 403 },
+        );
       }
     }
 
@@ -210,13 +246,13 @@ export async function POST(req: Request) {
           where: { dayRecordId: dayRecord.id },
         });
 
-        for (let i = 0; i < validJournals.length; i++) {
-          await tx.journalEntry.create({
-            data: {
+        if (validJournals.length > 0) {
+          await tx.journalEntry.createMany({
+            data: validJournals.map((content, orderIndex) => ({
               dayRecordId: dayRecord.id,
-              content: validJournals[i],
-              orderIndex: i,
-            },
+              content,
+              orderIndex,
+            })),
           });
         }
       }
@@ -226,13 +262,13 @@ export async function POST(req: Request) {
           where: { dayRecordId: dayRecord.id },
         });
 
-        for (const log of validActivities) {
-          await tx.activityLog.create({
-            data: {
+        if (validActivities.length > 0) {
+          await tx.activityLog.createMany({
+            data: validActivities.map((log) => ({
               dayRecordId: dayRecord.id,
               categoryId: log.categoryId,
               durationMinutes: log.durationMinutes,
-            },
+            })),
           });
         }
       }
@@ -242,13 +278,13 @@ export async function POST(req: Request) {
           where: { dayRecordId: dayRecord.id },
         });
 
-        for (const gp of validGoalProgresses) {
-          await tx.dayGoalProgress.create({
-            data: {
+        if (validGoalProgresses.length > 0) {
+          await tx.dayGoalProgress.createMany({
+            data: validGoalProgresses.map((gp) => ({
               dayRecordId: dayRecord.id,
               goalId: gp.goalId,
               description: gp.description,
-            },
+            })),
           });
         }
       }
@@ -261,7 +297,7 @@ export async function POST(req: Request) {
           goalProgresses: { include: { goal: true } },
         },
       });
-    });
+    }, { maxWait: 15000, timeout: 25000 });
 
     revalidatePath("/");
     revalidatePath("/timetable");
@@ -270,6 +306,9 @@ export async function POST(req: Request) {
     return NextResponse.json(updatedRecord);
   } catch (error) {
     console.error("Timetable POST error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { message: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

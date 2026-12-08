@@ -169,7 +169,7 @@ export default function LandingPage() {
     { name: "React 19", desc: "Concurrent Engine", icon: Code2, color: "text-blue-400" },
     { name: "Tailwind CSS v4", desc: "Modern CSS Config", icon: Layers, color: "text-cyan-400" },
     { name: "Framer Motion", desc: "Fluid 60fps Animations", icon: Sparkles, color: "text-pink-400" },
-    { name: "Prisma & SQLite", desc: "Zero-Latency Local DB", icon: Database, color: "text-emerald-400" },
+    { name: "Prisma & PostgreSQL", desc: "Serverless Cloud DB", icon: Database, color: "text-emerald-400" },
     { name: "NextAuth", desc: "Protected Sessions", icon: Lock, color: "text-amber-400" },
   ];
 

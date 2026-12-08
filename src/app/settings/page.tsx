@@ -330,10 +330,10 @@ export default function SettingsPage() {
               <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-2 mb-2">
                   <Shield className="w-4 h-4 text-emerald-500" />
-                  <span className="text-sm font-medium">Your data is stored locally</span>
+                  <span className="text-sm font-medium">Your data is stored securely</span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  All your data is stored in a local SQLite database. You can export it at any time.
+                  All your data is stored in a PostgreSQL database. You can export it at any time.
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
