@@ -69,7 +69,6 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
-            {/* here??? */}
             <KeyboardShortcutsModal />
             <Toaster
               position="bottom-right"

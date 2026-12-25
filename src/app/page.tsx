@@ -13,9 +13,9 @@
  * - It directly queries the database via Prisma to fetch User data and Settings.
  * - It passes necessary data (e.g., city, country codes) to Client Components (Widgets) as props.
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "./api/auth/[...nextauth]/route";
+import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
+import { normalizeQuoteCategory } from "@/lib/quote-service";
 
 // Widgets
 import ActivityGraph from "@/components/widgets/activity-graph";
@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   // 1. Authenticate the user on the server side
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   // 2. Conditional Routing:
   // If the user is a guest (not logged in), serve them the public Landing Page (Marketing/Product page).
@@ -88,7 +88,7 @@ export default async function Home() {
           <CryptoWidget />
         </MotionWrapper>
         <MotionWrapper delay={0.4} className="h-full">
-          <QuoteWidget category={settings?.quoteCategory || "inspire"} />
+          <QuoteWidget category={normalizeQuoteCategory(settings?.quoteCategory)} />
         </MotionWrapper>
         <MotionWrapper delay={0.5} className="h-full">
           <NewsWidget country={settings?.newsCountry || "us"} />
@@ -121,7 +121,7 @@ export default async function Home() {
 
 /**
  * HOW THIS MODULE WORKS:
- * 1. Checks authentication via getServerSession (Server-side validation).
+ * 1. Checks authentication via auth() (Server-side validation).
  * 2. If unauthenticated, securely redirects to /login before rendering anything.
  * 3. Fetches the user's explicit Settings from the database (weatherCity, newsCountry, etc.).
  * 4. Renders the layout using `MotionWrapper` for highly optimized, staggered Framer Motion entrance animations.

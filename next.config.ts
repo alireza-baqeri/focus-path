@@ -9,6 +9,9 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   turbopack: {},
   serverExternalPackages: ["@prisma/adapter-neon", "@neondatabase/serverless", "ws"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
 };
 
 export default withPWA(nextConfig);

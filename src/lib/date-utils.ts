@@ -63,4 +63,21 @@ export function parseLocalDate(dateStr: string): Date {
 export function getTodayLocalDateStr(): string {
   return formatLocalDate(new Date());
 }
+
+/**
+ * Formats an activity duration in minutes into a compact, readable label.
+ * Prevents short sessions (< 30 min) from rounding down to "0h".
+ * Examples: 25 -> "25m", 60 -> "1h", 90 -> "1.5h".
+ */
+export function formatDurationCompact(durationMinutes: number): string {
+  if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+    return "0m";
+  }
+  const roundedMinutes = Math.round(durationMinutes);
+  if (roundedMinutes < 60) {
+    return `${roundedMinutes}m`;
+  }
+  const hours = parseFloat((roundedMinutes / 60).toFixed(1));
+  return `${hours}h`;
+}
 // شاید بشه با یک api زمان رو single source of truth کنیم اما بهتره بست پرکتیس رو چک کنیم

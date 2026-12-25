@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth/next";
 import { Prisma } from "@prisma/client";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { parseUTCDate } from "@/lib/date-utils";
 
@@ -23,7 +22,7 @@ interface GoalProgressInput {
 // GET: Fetch records, categories, goals, and journal entries for a range
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
@@ -34,30 +33,10 @@ export async function GET(req: Request) {
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
 
-    // Fetch user categories (or seed defaults if none exist)
-    let categories = await prisma.activityCategory.findMany({
+    // Fetch user categories (default categories are seeded once on user creation)
+    const categories = await prisma.activityCategory.findMany({
       where: { userId },
     });
-
-    if (categories.length === 0) {
-      // Seed initial default categories
-      // !a bug is sleeping here! what if we delete all the categories? it will be added again
-      const defaults = [
-        { name: "Programming", emoji: "💻", colorCode: "#3b82f6" },
-        { name: "University", emoji: "🎓", colorCode: "#8b5cf6" },
-        { name: "Sports", emoji: "🏋️", colorCode: "#10b981" },
-        { name: "Reading", emoji: "📚", colorCode: "#f59e0b" },
-        { name: "Rest", emoji: "😴", colorCode: "#6b7280" },
-      ];
-
-      await prisma.activityCategory.createMany({
-        data: defaults.map((cat) => ({ ...cat, userId })),
-      });
-
-      categories = await prisma.activityCategory.findMany({
-        where: { userId },
-      });
-    }
 
     // Fetch goals
     const goals = await prisma.goal.findMany({
@@ -114,7 +93,7 @@ export async function GET(req: Request) {
 // POST: Save or update day record (journal, wake/sleep time, activities, goal progress)
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

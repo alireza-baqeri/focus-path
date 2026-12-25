@@ -138,25 +138,25 @@ export default function TimetableContainer() {
 
   // Date Navigation handlers
   const handlePrev = () => {
-    const d = new Date(currentStartDate);
+    let d = new Date(currentStartDate);
     if (activeView === "7days") {
       d.setDate(d.getDate() - 7);
     } else if (activeView === "28days") {
       d.setDate(d.getDate() - 28);
     } else {
-      d.setMonth(d.getMonth() - 1);
+      d = new Date(d.getFullYear(), d.getMonth() - 1, 1, 12, 0, 0);
     }
     setCurrentStartDate(d);
   };
 
   const handleNext = () => {
-    const d = new Date(currentStartDate);
+    let d = new Date(currentStartDate);
     if (activeView === "7days") {
       d.setDate(d.getDate() + 7);
     } else if (activeView === "28days") {
       d.setDate(d.getDate() + 28);
     } else {
-      d.setMonth(d.getMonth() + 1);
+      d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12, 0, 0);
     }
     setCurrentStartDate(d);
   };
@@ -294,13 +294,35 @@ export default function TimetableContainer() {
             <ChevronRight className="w-4 h-4" />
           </Button>
           <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 ml-2">
-            {currentStartDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-            {" — "}
-            {(() => {
-              const end = new Date(currentStartDate);
-              end.setDate(end.getDate() + (activeView === "7days" ? 6 : 27));
-              return end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-            })()}
+            {activeView === "7days" || activeView === "28days" ? (
+              <>
+                {currentStartDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                {" — "}
+                {(() => {
+                  const end = new Date(currentStartDate);
+                  end.setDate(end.getDate() + (activeView === "7days" ? 6 : 27));
+                  return end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+                })()}
+              </>
+            ) : (
+              <>
+                {currentStartDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                {" — "}
+                {(() => {
+                  const monthsSpan =
+                    activeView === "3months" ? 3 : activeView === "6months" ? 6 : activeView === "9months" ? 9 : 12;
+                  const end = new Date(
+                    currentStartDate.getFullYear(),
+                    currentStartDate.getMonth() + monthsSpan - 1,
+                    1,
+                    12,
+                    0,
+                    0
+                  );
+                  return end.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+                })()}
+              </>
+            )}
           </span>
         </div>
 
@@ -367,6 +389,7 @@ export default function TimetableContainer() {
 
           {activeView === "3months" && (
             <LongTermView
+              startDate={currentStartDate}
               monthsCount={3}
               recordsMap={recordsMap}
               onSelectDay={(dateStr) => setSelectedDateStr(dateStr)}
@@ -375,6 +398,7 @@ export default function TimetableContainer() {
 
           {activeView === "6months" && (
             <LongTermView
+              startDate={currentStartDate}
               monthsCount={6}
               recordsMap={recordsMap}
               onSelectDay={(dateStr) => setSelectedDateStr(dateStr)}
@@ -383,6 +407,7 @@ export default function TimetableContainer() {
 
           {activeView === "9months" && (
             <LongTermView
+              startDate={currentStartDate}
               monthsCount={9}
               recordsMap={recordsMap}
               onSelectDay={(dateStr) => setSelectedDateStr(dateStr)}
@@ -391,6 +416,7 @@ export default function TimetableContainer() {
 
           {activeView === "1year" && (
             <LongTermView
+              startDate={currentStartDate}
               monthsCount={12}
               recordsMap={recordsMap}
               onSelectDay={(dateStr) => setSelectedDateStr(dateStr)}
@@ -417,7 +443,11 @@ export default function TimetableContainer() {
           categories={categories}
           goals={goals}
           onSave={handleSaveDayRecord}
-          quoteCategory={userSettings?.quoteCategory || "inspire"}
+          quoteCategory={
+            userSettings?.quoteCategory && userSettings.quoteCategory !== "inspire"
+              ? userSettings.quoteCategory
+              : "motivational"
+          }
         />
       )}
 

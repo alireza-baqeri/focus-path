@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Mail, Heart } from "lucide-react";
 
 function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -10,6 +10,7 @@ function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+/*
 function TwitterIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -27,120 +28,113 @@ function LinkedinIcon({ className = "w-4 h-4" }: { className?: string }) {
     </svg>
   );
 }
+*/
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/10 bg-[#02020a] relative overflow-hidden">
+    <footer className="border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#02020a] relative overflow-hidden transition-colors">
       {/* Subtle ambient glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-purple-400/10 dark:bg-purple-500/5 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Newsletter Section */}
-        <div className="py-12 border-b border-white/5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2 justify-center md:justify-start">
-                <Mail className="w-5 h-5 text-blue-400" />
-                Stay in the loop
-              </h3>
-              <p className="text-gray-400 text-sm mt-1">Get productivity tips and product updates delivered to your inbox.</p>
-            </div>
-            <div className="flex gap-2 w-full md:w-auto">
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 md:w-64 px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20 text-sm transition-colors"
-              />
-              <button className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-purple-500/25 shrink-0">
-                Subscribe
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 py-16">
           {/* Column 1: Brand */}
           <div className="col-span-1 flex flex-col items-start gap-4">
             <Link href="/" className="flex items-center gap-3">
-              <img src="/logo.png" alt="Focus Path Logo" className="w-10 h-10 rounded-full shadow-lg shadow-purple-500/20" />
-              <span className="font-bold text-2xl tracking-tight text-white bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+              <Image
+                src="/logo.png"
+                alt="Focus Path Logo"
+                width={40}
+                height={40}
+                className="w-10 h-10 rounded-full shadow-lg shadow-purple-500/20"
+              />
+              <span className="font-bold text-2xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-emerald-600 dark:from-blue-400 dark:to-emerald-400">
                 Focus Path
               </span>
             </Link>
-            <p className="text-gray-400 text-sm leading-relaxed mt-2">
+            <p className="text-slate-600 dark:text-gray-400 text-sm leading-relaxed mt-2">
               The ultimate productivity platform. Plan your day, build habits, and visualize long-term progress.
             </p>
             {/* Social Icons */}
             <div className="flex items-center gap-3 mt-2">
-              <a href="https://github.com/alireza-baqeri" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all">
+              <a
+                href="https://github.com/alireza-baqeri"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all"
+              >
                 <GithubIcon className="w-4 h-4" />
               </a>
-              <a href="#" className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all">
+              {/*
+              <a href="#" className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition-all">
                 <TwitterIcon className="w-4 h-4" />
               </a>
-              <a href="#" className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all">
+              <a href="#" className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition-all">
                 <LinkedinIcon className="w-4 h-4" />
               </a>
+              */}
             </div>
           </div>
 
           {/* Column 2: Product */}
           <div className="flex flex-col gap-3">
-            <h3 className="text-white font-semibold mb-1 text-sm uppercase tracking-wider">Product</h3>
-            <Link href="/" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">Features</Link>
-            <Link href="/analytics" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">Deep Analytics</Link>
-            <Link href="/timetable" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">Smart Timetable</Link>
-            <Link href="/courses" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">Course Tracker</Link>
+            <h3 className="text-slate-900 dark:text-white font-semibold mb-1 text-sm uppercase tracking-wider">Product</h3>
+            <Link href="/#features" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Features</Link>
+            <Link href="/#preview" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">App Preview</Link>
+            <Link href="/analytics" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Deep Analytics</Link>
+            <Link href="/timetable" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Smart Timetable</Link>
+            <Link href="/courses" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Course Tracker</Link>
           </div>
 
           {/* Column 3: Resources */}
           <div className="flex flex-col gap-3">
-            <h3 className="text-white font-semibold mb-1 text-sm uppercase tracking-wider">Resources</h3>
-            <Link href="/guide" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">User Guide</Link>
-            <Link href="/about" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">About Us</Link>
-            <Link href="/guide#pomodoro" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">Pomodoro Technique</Link>
-            <a href="https://github.com/alireza-baqeri" target="_blank" rel="noopener noreferrer" className="text-sm text-gray-400 hover:text-amber-400 transition-colors">Developer Blog</a>
+            <h3 className="text-slate-900 dark:text-white font-semibold mb-1 text-sm uppercase tracking-wider">Resources</h3>
+            <Link href="/guide" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">User Guide</Link>
+            <Link href="/about" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">About Us</Link>
+            <Link href="/guide#pomodoro" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Pomodoro Technique</Link>
+            <Link href="/#faq" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">FAQ</Link>
           </div>
 
-          {/* Column 4: Legal & Status */}
+          {/* Column 4: Legal */}
           <div className="flex flex-col gap-3">
-            <h3 className="text-white font-semibold mb-1 text-sm uppercase tracking-wider">Legal</h3>
-            <span className="text-sm text-gray-400 cursor-not-allowed hover:text-white/60 transition-colors">Privacy Policy</span>
-            <span className="text-sm text-gray-400 cursor-not-allowed hover:text-white/60 transition-colors">Terms of Service</span>
-            <span className="text-sm text-gray-400 cursor-not-allowed hover:text-white/60 transition-colors">Cookie Policy</span>
-            
-            {/* System Status */}
-            <div className="mt-4 px-3 py-2 rounded-lg bg-emerald-500/5 border border-emerald-500/10 inline-flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs text-emerald-400">All systems operational</span>
-            </div>
+            <h3 className="text-slate-900 dark:text-white font-semibold mb-1 text-sm uppercase tracking-wider">Legal</h3>
+            <Link href="/legal#privacy" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Privacy Policy</Link>
+            <Link href="/legal#terms" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Terms of Service</Link>
+            <Link href="/legal#cookies" className="text-sm text-slate-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Cookie Policy</Link>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="py-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="py-6 border-t border-slate-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            <p className="text-gray-500 text-sm">
+            <p className="text-slate-500 dark:text-gray-500 text-sm">
               © {currentYear} Focus Path. All rights reserved.
             </p>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-500">v1.0.0</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500">
+              v1.3.7
+            </span>
           </div>
-          <div className="flex items-center gap-2 text-gray-500 text-sm">
-            <span>Built with</span>
-            <Heart className="w-3.5 h-3.5 text-red-400 fill-red-400" />
-            <span>by</span>
-            <a 
-              href="https://github.com/alireza-baqeri" 
-              target="_blank" 
+          <div className="flex items-center gap-2.5 text-slate-500 dark:text-gray-500 text-sm">
+            <span>Built by</span>
+            <a
+              href="https://github.com/alireza-baqeri"
+              target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors font-medium"
+              className="flex items-center gap-2 text-slate-700 dark:text-gray-300 hover:text-slate-950 dark:hover:text-white transition-colors font-medium"
             >
-              <GithubIcon className="w-3.5 h-3.5" />
-              Alireza Bagheri
+              <Image
+                src="/ab-logo.png"
+                alt="Alireza Bagheri Logo"
+                width={1024}
+                height={655}
+                sizes="40px"
+                className="h-6 w-auto object-contain shrink-0"
+              />
+              <span>Alireza Bagheri</span>
             </a>
           </div>
         </div>

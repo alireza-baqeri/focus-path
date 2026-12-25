@@ -3,7 +3,7 @@ import { Cloud, Sun, CloudRain, Snowflake } from "lucide-react";
 // location for weather is no longer needed 
 async function getCoordinates(city: string) {
   try {
-    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`, { next: { revalidate: 3600 } });
+    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`, { next: { revalidate: 3600 } });
     if (!res.ok) return null;
     const data = await res.json();
     if (!data.results || data.results.length === 0) return null;

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -31,6 +32,7 @@ export default function Header() {
   const { data: session } = useSession();
   const { theme, setTheme } = useTheme();
   const [openPath, setOpenPath] = useState<string | null>(null);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const isOpen = openPath === pathname;
   const setIsOpen = useCallback(
     (next: boolean | ((prev: boolean) => boolean)) => {
@@ -115,9 +117,11 @@ export default function Header() {
         {/* Logo & Navigation */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-3 transition-transform hover:scale-105">
-            <img
+            <Image
               src="/logo.png"
               alt="Focus Path Logo"
+              width={36}
+              height={36}
               className="w-9 h-9 rounded-full shadow-lg shadow-blue-500/20"
             />
             <span className="font-bold text-xl tracking-tight hidden sm:inline-block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
@@ -188,9 +192,19 @@ export default function Header() {
           {/* Desktop User Avatar & Dropdown */}
           {session && (
             <div className="hidden md:flex items-center gap-3 group relative">
-              <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold cursor-pointer transition-transform hover:scale-105">
-                {session.user?.name?.charAt(0).toUpperCase() || "U"}
-              </div>
+              {session.user?.image && failedAvatarUrl !== session.user.image ? (
+                <img
+                  src={session.user.image}
+                  alt={session.user.name || "User"}
+                  referrerPolicy="no-referrer"
+                  onError={() => setFailedAvatarUrl(session.user?.image ?? null)}
+                  className="w-9 h-9 rounded-full object-cover border border-blue-200 dark:border-blue-800 cursor-pointer transition-transform hover:scale-105"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold cursor-pointer transition-transform hover:scale-105">
+                  {session.user?.name?.charAt(0).toUpperCase() || "U"}
+                </div>
+              )}
 
               {/* Dropdown Menu */}
               <div className="absolute right-0 top-full mt-2 w-48 py-2 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right">
@@ -208,7 +222,7 @@ export default function Header() {
                 </Link>
 
                 <button
-                  onClick={() => signOut({ callbackUrl: "/login" })}
+                  onClick={() => signOut({ redirectTo: "/login" })}
                   className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors w-full text-left"
                 >
                   <LogOut className="w-4 h-4" />
@@ -291,9 +305,11 @@ export default function Header() {
                         onClick={() => setIsOpen(false)}
                         className="flex items-center gap-2.5 transition-transform hover:scale-105"
                       >
-                        <img
+                        <Image
                           src="/logo.png"
                           alt="Focus Path Logo"
+                          width={32}
+                          height={32}
                           className="w-8 h-8 rounded-full shadow-lg shadow-blue-500/20"
                         />
                         <span className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
@@ -316,9 +332,19 @@ export default function Header() {
                       {session && (
                         <div className="p-3.5 rounded-2xl bg-gradient-to-b from-blue-500/10 to-transparent dark:from-blue-500/5 dark:to-transparent border border-blue-500/15 dark:border-white/10">
                           <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-bold flex items-center justify-center text-base shadow-md shadow-blue-500/20 shrink-0">
-                              {session.user?.name?.charAt(0).toUpperCase() || "U"}
-                            </div>
+                            {session.user?.image && failedAvatarUrl !== session.user.image ? (
+                              <img
+                                src={session.user.image}
+                                alt={session.user.name || "User"}
+                                referrerPolicy="no-referrer"
+                                onError={() => setFailedAvatarUrl(session.user?.image ?? null)}
+                                className="w-11 h-11 rounded-full object-cover shadow-md shadow-blue-500/20 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-bold flex items-center justify-center text-base shadow-md shadow-blue-500/20 shrink-0">
+                                {session.user?.name?.charAt(0).toUpperCase() || "U"}
+                              </div>
+                            )}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
                                 {session.user?.name || "User"}
@@ -399,7 +425,7 @@ export default function Header() {
                             type="button"
                             onClick={() => {
                               setIsOpen(false);
-                              signOut({ callbackUrl: "/login" });
+                              signOut({ redirectTo: "/login" });
                             }}
                             className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors w-full text-left"
                           >

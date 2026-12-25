@@ -54,7 +54,7 @@ export default function DailyJournalModal({
   categories,
   goals,
   onSave,
-  quoteCategory = "inspire",
+  quoteCategory = "motivational",
 }: DailyJournalModalProps) {
   const [wakeTime, setWakeTime] = useState(() => dayRecord?.wakeTime || "07:00 AM");
   const [sleepTime, setSleepTime] = useState(() => dayRecord?.sleepTime || "11:30 PM");

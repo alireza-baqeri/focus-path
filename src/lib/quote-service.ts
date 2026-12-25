@@ -43,8 +43,28 @@ const fallbackQuotes: Record<string, QuoteItem[]> = {
   ]
 };
 
+export const VALID_QUOTE_CATEGORIES = [
+  "motivational",
+  "success",
+  "wisdom",
+  "technology",
+  "life",
+] as const;
+
+export type QuoteCategory = (typeof VALID_QUOTE_CATEGORIES)[number];
+
+export function normalizeQuoteCategory(genre?: string | null): QuoteCategory {
+  const normalized = (genre || "").trim().toLowerCase();
+  if (
+    VALID_QUOTE_CATEGORIES.includes(normalized as QuoteCategory)
+  ) {
+    return normalized as QuoteCategory;
+  }
+  return "motivational";
+}
+
 export async function fetchInspirationalQuote(genre: string = "motivational"): Promise<QuoteItem> {
-  const normalizedGenre = (genre || "motivational").toLowerCase();
+  const normalizedGenre = normalizeQuoteCategory(genre);
   
   // 1. Attempt ZenQuotes
   try {

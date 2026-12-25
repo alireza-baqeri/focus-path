@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
+    // check why do we use searchParams
     const { searchParams } = new URL(req.url);
     const genre = searchParams.get("genre") || "motivational";
     const quote = await fetchInspirationalQuote(genre);

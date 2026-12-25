@@ -12,20 +12,22 @@ interface DayRecordData {
 }
 
 interface LongTermViewProps {
+  startDate: Date;
   monthsCount: 3 | 6 | 9 | 12;
   recordsMap: Map<string, DayRecordData>;
   onSelectDay: (dateStr: string) => void;
 }
 
 export default function LongTermView({
+  startDate,
   monthsCount,
   recordsMap,
   onSelectDay,
 }: LongTermViewProps) {
   const todayStr = formatLocalDate(new Date());
-  const currentDate = new Date();
+  const currentDate = startDate;
 
-  // Generate list of months starting from current month
+  // Generate list of months starting from startDate's month
   const months = Array.from({ length: monthsCount }, (_, mIdx) => {
     const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + mIdx, 1);
     const year = monthDate.getFullYear();

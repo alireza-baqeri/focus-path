@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { normalizeQuoteCategory } from "@/lib/quote-service";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
   const user = await prisma.user.findUnique({
@@ -28,14 +28,21 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
+    const hasName = Object.prototype.hasOwnProperty.call(body ?? {}, "name");
     const name = typeof body?.name === "string" ? body.name.trim() : undefined;
     const weatherCity = typeof body?.weatherCity === "string" ? body.weatherCity.trim() : undefined;
     const newsCountry = typeof body?.newsCountry === "string" ? body.newsCountry.trim().toLowerCase() : undefined;
-    const quoteCategory = typeof body?.quoteCategory === "string" ? body.quoteCategory.trim() : undefined;
+    const quoteCategory = typeof body?.quoteCategory === "string" && body.quoteCategory.trim()
+      ? normalizeQuoteCategory(body.quoteCategory)
+      : undefined;
+
+    if (hasName && (typeof body?.name !== "string" || !name)) {
+      return NextResponse.json({ message: "Display name cannot be empty." }, { status: 400 });
+    }
 
     if (name) {
       await prisma.user.update({

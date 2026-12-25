@@ -9,30 +9,25 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Save, User, Cloud, Globe, Quote, Loader2, Lock, Database, Shield, KeyRound, FileJson, FileSpreadsheet } from "lucide-react";
+import { Save, User, Cloud, Globe, Quote, Loader2, Lock, Database, Shield, FileJson, FileSpreadsheet } from "lucide-react";
 import { CountryCombobox } from "@/components/ui/country-combobox";
 import { CityCombobox } from "@/components/ui/city-combobox";
 import { toast } from "sonner";
+import { normalizeQuoteCategory } from "@/lib/quote-service";
 
 export default function SettingsPage() {
   const { data: session, status, update } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [changingPassword, setChangingPassword] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     name: "",
     weatherCity: "Tehran",
     newsCountry: "us",
     quoteCategory: "motivational",
-  });
-
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
   });
 
   useEffect(() => {
@@ -54,7 +49,7 @@ export default function SettingsPage() {
           name: data.name || "",
           weatherCity: data.settings?.weatherCity || "Tehran",
           newsCountry: data.settings?.newsCountry || "us",
-          quoteCategory: data.settings?.quoteCategory || "motivational",
+          quoteCategory: normalizeQuoteCategory(data.settings?.quoteCategory),
         });
         setLoading(false);
       })
@@ -71,19 +66,32 @@ export default function SettingsPage() {
   }, [status, router]);
 
   const handleSave = async () => {
+    const trimmedName = formData.name.trim();
+    if (!trimmedName) {
+      toast.error("Display name cannot be empty.");
+      return;
+    }
+
+    const payload = {
+      ...formData,
+      name: trimmedName,
+      quoteCategory: normalizeQuoteCategory(formData.quoteCategory),
+    };
+
     setSaving(true);
     try {
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.message || "Failed to save settings");
       }
+      setFormData(payload);
       // Force session update to reflect new name in header
-      await update({ name: formData.name.trim() });
+      await update({ name: trimmedName });
       router.refresh();
       toast.success("Settings saved successfully!");
     } catch (err) {
@@ -91,41 +99,6 @@ export default function SettingsPage() {
       toast.error(err instanceof Error ? err.message : "Failed to save settings.");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handlePasswordChange = async () => {
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      toast.error("Passwords do not match.");
-      return;
-    }
-    if (passwordData.newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters.");
-      return;
-    }
-
-    setChangingPassword(true);
-    try {
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          currentPassword: passwordData.currentPassword,
-          newPassword: passwordData.newPassword,
-        }),
-      });
-
-      if (res.ok) {
-        toast.success("Password changed successfully!");
-        setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
-      } else {
-        const data = await res.json();
-        toast.error(data.error || "Failed to change password.");
-      }
-    } catch {
-      toast.error("An error occurred. Please try again.");
-    } finally {
-      setChangingPassword(false);
     }
   };
 
@@ -164,9 +137,19 @@ export default function SettingsPage() {
     <div className="max-w-4xl mx-auto p-6 md:p-10 space-y-8">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-lg">
-            {session?.user?.name?.charAt(0).toUpperCase() || "U"}
-          </div>
+          {session?.user?.image && failedAvatarUrl !== session.user.image ? (
+            <img
+              src={session.user.image}
+              alt={session.user.name || "User"}
+              referrerPolicy="no-referrer"
+              onError={() => setFailedAvatarUrl(session.user?.image ?? null)}
+              className="w-12 h-12 rounded-full object-cover border border-blue-200 dark:border-blue-800"
+            />
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-lg">
+              {session?.user?.name?.charAt(0).toUpperCase() || "U"}
+            </div>
+          )}
           <div>
             <h1 className="text-3xl font-bold">Account Settings</h1>
             <p className="text-gray-500 dark:text-gray-400">Manage your profile, preferences, and data.</p>
@@ -262,56 +245,26 @@ export default function SettingsPage() {
           </Card>
         </motion.div>
 
-        {/* Password Change */}
+        {/* Sign-in & Security */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Lock className="w-5 h-5 text-amber-500" />
-                Change Password
+                Sign-in &amp; Security
               </CardTitle>
-              <CardDescription>Update your account password.</CardDescription>
+              <CardDescription>How you authenticate with Focus Path.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="currentPassword">Current Password</Label>
-                <Input
-                  id="currentPassword"
-                  type="password"
-                  value={passwordData.currentPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                  placeholder="Enter current password"
-                />
+              <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800">
+                <div className="flex items-center gap-2 mb-2">
+                  <Shield className="w-4 h-4 text-amber-500" />
+                  <span className="text-sm font-medium">Managed by Google</span>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Focus Path uses Google Sign-In exclusively, so no separate password is stored here. Manage your sign-in security directly in your Google Account settings.
+                </p>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password</Label>
-                <Input
-                  id="newPassword"
-                  type="password"
-                  value={passwordData.newPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                  placeholder="Enter new password (min 6 chars)"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  value={passwordData.confirmPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                  placeholder="Confirm new password"
-                />
-              </div>
-              <Button
-                onClick={handlePasswordChange}
-                disabled={changingPassword || !passwordData.currentPassword || !passwordData.newPassword}
-                variant="outline"
-                className="w-full"
-              >
-                {changingPassword ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <KeyRound className="w-4 h-4 mr-2" />}
-                Update Password
-              </Button>
             </CardContent>
           </Card>
         </motion.div>

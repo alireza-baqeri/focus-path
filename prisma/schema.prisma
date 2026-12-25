@@ -31,7 +31,7 @@ model User {
 model Settings {
   id                String   @id @default(cuid())
   userId            String   @unique
-  quoteCategory     String?  @default("inspire") // Quote Garden category
+  quoteCategory     String?  @default("motivational") // Default quote category
   newsCountry       String?  @default("us")      // NewsAPI country
   weatherCity       String?  @default("Tehran")  // Open-Meteo city
   newsLastFetchedAt DateTime?

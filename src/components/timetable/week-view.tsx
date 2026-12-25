@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Moon, Sun, Edit3 } from "lucide-react";
-import { formatLocalDate } from "@/lib/date-utils";
+import { formatDurationCompact, formatLocalDate } from "@/lib/date-utils";
 
 interface DayRecordData {
   id?: string;
@@ -146,7 +146,7 @@ export default function WeekView({ startDate, recordsMap, onSelectDay }: WeekVie
                           >
                             <span>{act.category.emoji}</span>
                             <span>{act.category.name}</span>
-                            <span className="font-bold">({Math.round(act.durationMinutes / 60)}h)</span>
+                            <span className="font-bold">({formatDurationCompact(act.durationMinutes)})</span>
                           </span>
                         ))}
                       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Sun, Edit3 } from "lucide-react";
-import { formatLocalDate } from "@/lib/date-utils";
+import { formatDurationCompact, formatLocalDate } from "@/lib/date-utils";
 
 interface DayRecordData {
   id?: string;
@@ -107,7 +107,7 @@ export default function MonthView({ startDate, recordsMap, onSelectDay }: MonthV
                         className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
                         title={`${act.category.name}: ${act.durationMinutes}m`}
                       >
-                        {act.category.emoji} {Math.round(act.durationMinutes / 60)}h
+                        {act.category.emoji} {formatDurationCompact(act.durationMinutes)}
                       </span>
                     ))}
                     {day.record.activityLogs.length > 3 && (
