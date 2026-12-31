@@ -5,6 +5,17 @@ import { X, Target, Plus, Trash2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatLocalDate, getTodayLocalDateStr } from "@/lib/date-utils";
 
+const CATEGORY_COLOR_PRESETS = [
+  "#3b82f6",
+  "#8b5cf6",
+  "#10b981",
+  "#f59e0b",
+  "#f43f5e",
+  "#06b6d4",
+  "#ec4899",
+  "#64748b",
+] as const;
+
 interface Goal {
   id: string;
   title: string;
@@ -72,7 +83,7 @@ export default function GoalManagerModal({
   // Category Form State
   const [catName, setCatName] = useState("");
   const [catEmoji, setCatEmoji] = useState("⚡");
-  const catColor = "#3b82f6";
+  const [catColor, setCatColor] = useState<string>(CATEGORY_COLOR_PRESETS[0]);
   const [isSubmittingCat, setIsSubmittingCat] = useState(false);
 
   if (!isOpen) return null;
@@ -120,6 +131,7 @@ export default function GoalManagerModal({
         colorCode: catColor,
       });
       setCatName("");
+      setCatColor(CATEGORY_COLOR_PRESETS[0]);
     } finally {
       setIsSubmittingCat(false);
     }
@@ -286,9 +298,14 @@ export default function GoalManagerModal({
                       key={c.id}
                       className="flex items-center justify-between p-2 rounded-lg bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 text-xs"
                     >
-                      <div className="flex items-center gap-1.5 font-medium">
+                      <div className="flex items-center gap-1.5 font-medium min-w-0">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: c.colorCode || "#3b82f6" }}
+                          aria-hidden="true"
+                        />
                         <span>{c.emoji}</span>
-                        <span>{c.name}</span>
+                        <span className="truncate">{c.name}</span>
                       </div>
                       <button
                         onClick={() => onDeleteCategory(c.id)}
@@ -324,6 +341,33 @@ export default function GoalManagerModal({
                       value={catName}
                       onChange={(e) => setCatName(e.target.value)}
                       className="w-full text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] text-gray-400 block">Color</label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {CATEGORY_COLOR_PRESETS.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setCatColor(hex)}
+                        aria-label={`Select color ${hex}`}
+                        title={hex}
+                        className={`w-6 h-6 rounded-full transition-transform ${
+                          catColor === hex
+                            ? "ring-2 ring-offset-2 ring-offset-white dark:ring-offset-gray-900 ring-blue-500 scale-110"
+                            : "hover:scale-105 opacity-85 hover:opacity-100"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      value={catColor}
+                      onChange={(e) => setCatColor(e.target.value)}
+                      aria-label="Custom category color"
+                      className="w-7 h-7 rounded-md cursor-pointer border border-gray-200 dark:border-gray-700 bg-transparent p-0.5"
                     />
                   </div>
                 </div>

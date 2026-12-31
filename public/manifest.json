@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#02020a",
-  "theme_color": "#3b82f6",
+  "theme_color": "#02020a",
   "orientation": "any",
   "scope": "/",
   "lang": "en",
@@ -24,13 +24,28 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512x512.png",
+      "src": "/icons/icon-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "screenshots": [],
+  "screenshots": [
+    {
+      "src": "/previews/timetable.png",
+      "sizes": "1464x814",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Focus Path Smart Timetable and Daily Journal"
+    },
+    {
+      "src": "/previews/courses.jpg",
+      "sizes": "1024x639",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Focus Path Course and Video Progress Tracker"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Timetable",

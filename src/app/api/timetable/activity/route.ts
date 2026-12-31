@@ -29,9 +29,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "Invalid date format" }, { status: 400 });
     }
 
-    // Ensure category exists
+    // Ensure category exists (case-insensitive match avoids duplicate "Focus" tags)
     let category = await prisma.activityCategory.findFirst({
-      where: { userId, name: categoryName }
+      where: {
+        userId,
+        name: { equals: categoryName, mode: "insensitive" },
+      },
     });
 
     if (!category) {
@@ -41,33 +44,63 @@ export async function POST(req: Request) {
           name: categoryName,
           emoji: "⏳",
           colorCode: "#f43f5e", // Rose/Red for Pomodoro
-        }
+        },
       });
     }
 
-    // Upsert day record
-    const dayRecord = await prisma.dayRecord.upsert({
-      where: {
-        userId_date: {
+    // Atomically upsert DayRecord and merge repeated same-category logs for that day
+    await prisma.$transaction(async (tx) => {
+      const dayRecord = await tx.dayRecord.upsert({
+        where: {
+          userId_date: {
+            userId,
+            date: recordDate,
+          },
+        },
+        update: {}, // Just find or create
+        create: {
           userId,
           date: recordDate,
         },
-      },
-      update: {}, // Just find or create
-      create: {
-        userId,
-        date: recordDate,
-      },
-    });
+      });
 
-    // Create activity log
-    await prisma.activityLog.create({
-      data: {
-        dayRecordId: dayRecord.id,
-        categoryId: category.id,
-        durationMinutes,
+      const existingLogs = await tx.activityLog.findMany({
+        where: {
+          dayRecordId: dayRecord.id,
+          categoryId: category.id,
+        },
+        orderBy: { id: "asc" },
+      });
+
+      if (existingLogs.length > 0) {
+        const currentTotal = existingLogs.reduce(
+          (sum, log) => sum + log.durationMinutes,
+          0
+        );
+        const mergedDuration = Math.min(1440, currentTotal + durationMinutes);
+
+        await tx.activityLog.update({
+          where: { id: existingLogs[0].id },
+          data: { durationMinutes: mergedDuration },
+        });
+
+        if (existingLogs.length > 1) {
+          await tx.activityLog.deleteMany({
+            where: {
+              id: { in: existingLogs.slice(1).map((log) => log.id) },
+            },
+          });
+        }
+      } else {
+        await tx.activityLog.create({
+          data: {
+            dayRecordId: dayRecord.id,
+            categoryId: category.id,
+            durationMinutes,
+          },
+        });
       }
-    });
+    }, { maxWait: 15000, timeout: 25000 });
 
     revalidatePath("/");
     revalidatePath("/timetable");

@@ -39,6 +39,11 @@ yarn-error.log*
 # personal notes
 checked.md
 
+# local skill directories
+.agents/skills/
+.claude/skills/
+.windsurf/skills/
+
 # vercel
 .vercel
 

@@ -2,7 +2,7 @@ import { CheckCircle2, Compass, PlayCircle, BarChart2, BookOpen, FileText, Arrow
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "User Guide | Focus Path",
+  title: "User Guide",
   description: "Complete guide on how to use Focus Path features.",
 };
 // convert to 5 smaller components
@@ -72,7 +72,7 @@ export default function GuidePage() {
           </section>
 
           {/* Section 2: Pomodoro Timer */}
-          <section className="bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 p-8 rounded-3xl">
+          <section id="pomodoro" className="scroll-mt-24 bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 p-8 rounded-3xl">
             <div className="flex items-center gap-4 mb-6">
               <div className="p-3 bg-amber-500/10 rounded-xl">
                 <PlayCircle className="w-6 h-6 text-amber-500 dark:text-amber-400" />

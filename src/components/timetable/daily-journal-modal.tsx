@@ -64,13 +64,21 @@ export default function DailyJournalModal({
       : [""]
   );
   const [activities, setActivities] = useState<{ categoryId: string; durationMinutes: number }[]>(
-    () =>
-      dayRecord?.activityLogs && dayRecord.activityLogs.length > 0
-        ? dayRecord.activityLogs.map((l) => ({
-            categoryId: l.categoryId,
-            durationMinutes: l.durationMinutes,
-          }))
-        : []
+    () => {
+      if (!dayRecord?.activityLogs || dayRecord.activityLogs.length === 0) {
+        return [];
+      }
+      // Merge duplicate logs sharing the same categoryId (e.g., multiple Focus sessions)
+      const merged = new Map<string, number>();
+      for (const log of dayRecord.activityLogs) {
+        const prev = merged.get(log.categoryId) ?? 0;
+        merged.set(log.categoryId, Math.min(1440, prev + log.durationMinutes));
+      }
+      return Array.from(merged.entries()).map(([categoryId, durationMinutes]) => ({
+        categoryId,
+        durationMinutes,
+      }));
+    }
   );
   const [goalInputs, setGoalInputs] = useState<Record<string, string>>(() => {
     const map: Record<string, string> = {};

@@ -528,16 +528,33 @@ export default function LandingPage() {
             aria-label="Product preview tabs"
             className="flex flex-wrap justify-center gap-2 mb-8"
           >
-            {previewTabs.map((tab) => {
+            {previewTabs.map((tab, tabIdx) => {
               const Icon = tab.icon;
               const isActive = tab.id === activePreview;
               return (
                 <button
                   key={tab.id}
+                  id={`preview-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  aria-controls={`preview-panel-${tab.id}`}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => setActivePreview(tab.id)}
+                  onKeyDown={(e) => {
+                    let nextIdx: number | null = null;
+                    if (e.key === "ArrowRight") nextIdx = (tabIdx + 1) % previewTabs.length;
+                    else if (e.key === "ArrowLeft")
+                      nextIdx = (tabIdx - 1 + previewTabs.length) % previewTabs.length;
+                    else if (e.key === "Home") nextIdx = 0;
+                    else if (e.key === "End") nextIdx = previewTabs.length - 1;
+                    if (nextIdx !== null) {
+                      e.preventDefault();
+                      const nextTab = previewTabs[nextIdx];
+                      setActivePreview(nextTab.id);
+                      document.getElementById(`preview-tab-${nextTab.id}`)?.focus();
+                    }
+                  }}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
                     isActive
                       ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-transparent shadow-lg shadow-purple-500/25"
@@ -553,6 +570,10 @@ export default function LandingPage() {
 
           {/* Browser-style Preview Frame (dark frame fits dark app screenshots cleanly in both themes) */}
           <motion.div
+            id={`preview-panel-${currentTab.id}`}
+            role="tabpanel"
+            aria-labelledby={`preview-tab-${currentTab.id}`}
+            tabIndex={0}
             initial={{ opacity: 0, y: 24 }}
             animate={previewInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.6, delay: 0.15 }}
@@ -887,8 +908,10 @@ export default function LandingPage() {
                   className="rounded-2xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm dark:shadow-none transition-colors"
                 >
                   <button
+                    id={`faq-trigger-${idx}`}
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
                   >
@@ -902,6 +925,9 @@ export default function LandingPage() {
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
+                        id={`faq-panel-${idx}`}
+                        role="region"
+                        aria-labelledby={`faq-trigger-${idx}`}
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}

@@ -17,8 +17,15 @@ export const viewport: Viewport = {
   ],
 };
 
+const siteUrl =
+  process.env.AUTH_URL ||
+  process.env.NEXTAUTH_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3008");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3008"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Focus Path — Your Ultimate Productivity Hub",
     template: "%s | Focus Path",
@@ -26,6 +33,11 @@ export const metadata: Metadata = {
   description: "Plan your day, build lasting habits, and visualize long-term progress. Focus Path combines time-tracking, Pomodoro sessions, course management, and deep analytics.",
   keywords: ["productivity", "time tracking", "pomodoro", "habit tracker", "course tracker", "analytics", "focus", "time management"],
   manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "Focus Path",
+    statusBarStyle: "black-translucent",
+  },
   authors: [{ name: "Focus Path Team" }],
   creator: "Focus Path",
   openGraph: {
@@ -34,7 +46,7 @@ export const metadata: Metadata = {
     siteName: "Focus Path",
     title: "Focus Path — Your Ultimate Productivity Hub",
     description: "Plan your day, build lasting habits, and visualize long-term progress with deep analytics.",
-    images: [{ url: "/landing.png", width: 1200, height: 630, alt: "Focus Path Dashboard" }],
+    images: [{ url: "/landing.png", width: 1536, height: 1024, alt: "Focus Path Dashboard" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -45,9 +57,6 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-  },
-  other: {
-    "darkreader-lock": "",
   },
 };
 

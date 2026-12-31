@@ -177,7 +177,9 @@ export default function Header() {
 
           {/* Desktop Theme Toggle */}
           <button
+            type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label="Toggle theme"
             className="hidden md:flex p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 transition-colors focus:outline-none relative"
             title="Toggle Theme"
           >
@@ -207,7 +209,7 @@ export default function Header() {
               )}
 
               {/* Dropdown Menu */}
-              <div className="absolute right-0 top-full mt-2 w-48 py-2 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right">
+              <div className="absolute right-0 top-full mt-2 w-48 py-2 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform origin-top-right">
                 <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 mb-1">
                   <p className="text-sm font-semibold truncate">{session.user?.name}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{session.user?.email}</p>

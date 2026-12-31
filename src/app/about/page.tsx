@@ -29,7 +29,7 @@ export default function AboutPage() {
         {/* Hero Image */}
         <div className="relative w-full h-[400px] rounded-3xl overflow-hidden shadow-xl dark:shadow-[0_0_50px_-15px_rgba(147,51,234,0.3)] mb-20 border border-gray-200 dark:border-white/10" suppressHydrationWarning>
           <div className="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-black/80 via-transparent to-transparent z-10" />
-          <Image src="/footer-art.png" alt="Focus Path Journey" fill priority className="object-cover" />
+          <Image src="/footer-art.png" alt="Focus Path Journey" fill priority sizes="(max-width: 1024px) 100vw, 1024px" className="object-cover" />
         </div>
 
         {/* Core Values - 4 cards now */}

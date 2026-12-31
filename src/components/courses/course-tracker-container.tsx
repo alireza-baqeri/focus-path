@@ -74,6 +74,44 @@ interface CourseItem {
   sections: SectionItem[];
 }
 
+export type EstimatorUnit = "videos" | "hours";
+
+export function sanitizeEstimatorPace(raw: string | number, unit: EstimatorUnit): number {
+  const parsed = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return 1;
+  }
+  if (unit === "videos") {
+    return Math.max(1, Math.min(1000, Math.round(parsed)));
+  }
+  return Math.max(0.25, Math.min(24, Math.round(parsed * 100) / 100));
+}
+
+export function estimateCompletionDays(params: {
+  remainingVideos: number;
+  remainingSeconds: number;
+  estType: EstimatorUnit;
+  pace: number;
+}): number {
+  const safePace = sanitizeEstimatorPace(params.pace, params.estType);
+  if (params.estType === "videos") {
+    const safeRemaining =
+      Number.isFinite(params.remainingVideos) && params.remainingVideos > 0
+        ? params.remainingVideos
+        : 0;
+    return safeRemaining === 0 ? 0 : Math.max(1, Math.ceil(safeRemaining / safePace));
+  }
+  const safeSeconds =
+    Number.isFinite(params.remainingSeconds) && params.remainingSeconds > 0
+      ? params.remainingSeconds
+      : 0;
+  return safeSeconds === 0 ? 0 : Math.max(1, Math.ceil(safeSeconds / 3600 / safePace));
+}
+
+export function shouldSaveVideoNote(nextRaw: string, previousNotes?: string | null): boolean {
+  return nextRaw.trim() !== (previousNotes ?? "").trim();
+}
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function CourseTrackerContainer() {
@@ -90,7 +128,7 @@ export default function CourseTrackerContainer() {
   const [isImporting, setIsImporting] = useState(false);
 
   // ── Completion estimator ─────────────────────────────────────────────────────
-  const [estType, setEstType] = useState<"videos" | "hours">("videos");
+  const [estType, setEstType] = useState<EstimatorUnit>("videos");
   const [estValue, setEstValue] = useState(5);
 
   // ── Delete state ────────────────────────────────────────────────────────────
@@ -199,6 +237,17 @@ export default function CourseTrackerContainer() {
     : 0;
 
   const progressPercent = totalVideos > 0 ? Math.round((watchedVideos / totalVideos) * 100) : 0;
+
+  const remainingVideos = Math.max(0, totalVideos - watchedVideos);
+  const remainingSeconds = activeCourse
+    ? Math.max(0, activeCourse.totalDuration - watchedSeconds)
+    : 0;
+  const estimatedDays = estimateCompletionDays({
+    remainingVideos,
+    remainingSeconds,
+    estType,
+    pace: estValue,
+  });
 
   const totalFlagged = activeCourse
     ? activeCourse.sections.reduce((acc, s) => acc + s.videos.filter((v) => v.isFlagged).length, 0)
@@ -775,13 +824,13 @@ export default function CourseTrackerContainer() {
                       </div>
                       <div className="text-center px-2 border-r border-gray-100 dark:border-gray-800">
                         <div className="text-base font-extrabold text-amber-600 dark:text-amber-400">
-                          {totalVideos - watchedVideos}
+                          {remainingVideos}
                         </div>
                         <div className="text-[10px] text-gray-400 uppercase font-semibold">Left</div>
                       </div>
                       <div className="text-center px-2">
                         <div className="text-base font-extrabold text-amber-600 dark:text-amber-400">
-                          {formatSeconds(activeCourse.totalDuration - watchedSeconds)}
+                          {formatSeconds(remainingSeconds)}
                         </div>
                         <div className="text-[10px] text-gray-400 uppercase font-semibold">Time Left</div>
                       </div>
@@ -799,7 +848,7 @@ export default function CourseTrackerContainer() {
                   </div>
 
                   {/* Completion Estimator */}
-                  {totalVideos - watchedVideos > 0 && (
+                  {remainingVideos > 0 && (
                     <div className="mt-3 pt-4 border-t border-emerald-100 dark:border-emerald-900/30 flex flex-col sm:flex-row items-center gap-3">
                       <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                         <Target className="w-4 h-4 text-emerald-500" />
@@ -808,14 +857,22 @@ export default function CourseTrackerContainer() {
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
-                          min="1"
+                          min={estType === "hours" ? 0.5 : 1}
+                          max={estType === "hours" ? 24 : 1000}
+                          step={estType === "hours" ? 0.5 : 1}
                           value={estValue}
-                          onChange={(e) => setEstValue(Number(e.target.value) || 1)}
+                          onChange={(e) =>
+                            setEstValue(sanitizeEstimatorPace(e.target.value, estType))
+                          }
                           className="w-14 px-2 py-1 text-xs text-center font-bold bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md outline-none focus:border-emerald-500"
                         />
                         <select
                           value={estType}
-                          onChange={(e) => setEstType(e.target.value as "videos" | "hours")}
+                          onChange={(e) => {
+                            const nextType = e.target.value as EstimatorUnit;
+                            setEstType(nextType);
+                            setEstValue((prev) => sanitizeEstimatorPace(prev, nextType));
+                          }}
                           className="px-2 py-1 text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md outline-none focus:border-emerald-500"
                         >
                           <option value="videos">videos / day</option>
@@ -825,12 +882,7 @@ export default function CourseTrackerContainer() {
                       <div className="text-xs font-medium text-gray-600 dark:text-gray-300 sm:ml-auto bg-white/50 dark:bg-gray-900/50 px-3 py-1.5 rounded-lg">
                         Course finishes in:{" "}
                         <strong className="text-emerald-600 dark:text-emerald-400 text-sm">
-                          {estType === "videos"
-                            ? Math.ceil((totalVideos - watchedVideos) / estValue)
-                            : Math.ceil(
-                                (activeCourse.totalDuration - watchedSeconds) / 3600 / estValue
-                              )}{" "}
-                          days
+                          {estimatedDays} days
                         </strong>
                       </div>
                     </div>
@@ -1040,8 +1092,10 @@ export default function CourseTrackerContainer() {
                                       placeholder="Add a note for this flagged video... (Enter to save)"
                                       className="text-xs bg-transparent border-none outline-none w-full placeholder:text-amber-400/70"
                                       onBlur={(e) => {
-                                        if (e.target.value !== vid.notes) {
-                                          handleUpdateVideoMeta(vid.id, { notes: e.target.value });
+                                        if (shouldSaveVideoNote(e.target.value, vid.notes)) {
+                                          handleUpdateVideoMeta(vid.id, {
+                                            notes: e.target.value.trim(),
+                                          });
                                         }
                                       }}
                                       onKeyDown={(e) => {
